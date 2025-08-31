@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অ্যাপ্লিকেশন লোড হচ্ছে...</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #2c3e50; color: white; }
+        .loader { text-align: center; }
+        .spinner { border: 5px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top: 5px solid #3498db; width: 50px; height: 50px; animation: spin 1.2s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #error-message { color: #e74c3c; margin-top: 20px; display: none; font-weight: bold; }
+        #app-root { display: none; }
+    </style>
+</head>
+<body>
+    <!-- এই লোডারটি প্রথমে দেখানো হবে -->
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>সুরক্ষিত ভল্ট থেকে অ্যাপ আনা হচ্ছে...</p>
+        <div id="error-message"></div>
+    </div>
+
+    <!-- গোপন কোড লোড হওয়ার পর মূল অ্যাপ এখানে দেখানো হবে -->
+    <div id="app-root"></div>
+
+    <script>
+        // --- আপনার দেওয়া তথ্য এখানে সঠিকভাবে যুক্ত করা হয়েছে ---
+        const BIN_ID = '68b41169d0ea881f406ccd8d';
+        const ACCESS_KEY = '$2a$10$hVPeW0/y3rwy/s1Cu27X9.2Duqu7P7p5MSU7JAhTr9YoXcc/fo1oe';
+
+        // এই ফাংশনটি আপনার ডিজিটাল ভল্ট (JSONBin) থেকে গোপন কোড আনার জন্য কাজ করবে
+        async function fetchSecureCode() {
+            const url = `https://api.jsonbin.io/v3/b/${BIN_ID}/latest`;
+            try {
+                // সার্ভারকে আপনার Access Key সহ অনুরোধ পাঠানো হচ্ছে
+                const response = await fetch(url, {
+                    headers: {
+                        'X-Access-Key': ACCESS_KEY
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`সার্ভার থেকে কোড আনা যায়নি। স্ট্যাটাস: ${response.status}`);
+                }
+                
+                // সার্ভার থেকে পাওয়া ডেটা JSON ফরম্যাটে গ্রহণ করা হচ্ছে
+                const data = await response.json();
+                // JSON ডেটার ভেতর থেকে আমাদের মূল জাভাস্ক্রিপ্ট কোডটি বের করা হচ্ছে
+                const protectedCode = data.record.javascriptCode; 
+
+                if (!protectedCode) {
+                    throw new Error("সার্ভার থেকে কোড পাওয়া যায়নি।");
+                }
+
+                // একটি নতুন <script> ট্যাগ তৈরি করে তার ভেতরে গোপন কোডটি রাখা হচ্ছে
+                const scriptElement = document.createElement('script');
+                scriptElement.textContent = protectedCode;
+                // এবং সেই ট্যাগটিকে HTML ডকুমেন্টে যুক্ত করা হচ্ছে, যাতে কোডটি রান করতে পারে
+                document.body.appendChild(scriptElement);
+
+            } catch (error) {
+                console.error('গোপন কোড আনতে ব্যর্থ:', error);
+                const errorDiv = document.getElementById('error-message');
+                errorDiv.textContent = 'অ্যাপ্লিকেশনটি লোড করা সম্ভব হয়নি।';
+                errorDiv.style.display = 'block';
+            }
+        }
+        
+        // ওয়েবসাইট লোড হওয়ার সাথে সাথেই কোড আনার প্রক্রিয়া শুরু করা হচ্ছে
+        fetchSecureCode();
+    </script>
+</body>
+</html>```
